@@ -41,24 +41,24 @@ constexpr struct CourseGroup {
     int first;
     int last;
 } kCourseGroups[] = {
-    {"从认识 ECU 到读数", 0, 5},
-    {"标定、分阶和刷写", 6, 13},
-    {"参数和日志诊断", 14, 20},
-    {"高阶实务与考核", 21, 25},
+    {QT_TRANSLATE_NOOP("TrainingDialog", "从认识 ECU 到读数"), 0, 5},
+    {QT_TRANSLATE_NOOP("TrainingDialog", "标定、分阶和刷写"), 6, 13},
+    {QT_TRANSLATE_NOOP("TrainingDialog", "参数和日志诊断"), 14, 20},
+    {QT_TRANSLATE_NOOP("TrainingDialog", "高阶实务与考核"), 21, 25},
 };
 
 constexpr struct FlashCheck {
     const char *label;
     const char *instruction;
 } kFlashChecks[] = {
-    {"核对了 ECU 软件编号和文件适配说明",
-     "先在读写设备的控制器信息页找软件号和标定 ID，再与文件说明逐项核对。"},
-    {"确认了硬件配置和燃油规格",
-     "对照方案列出的零件编号、支持的燃油和变速箱条件，并记录还没确认的项目。"},
-    {"保存了原厂备份，知道如何恢复",
-     "确认备份可以打开，记录文件位置、设备版本和该控制器的恢复步骤。"},
-    {"确认了供电、通讯和刷写工具状态",
-     "按设备手册核对供电、点火和连接状态，再确认工具识别的是目标控制器。"},
+    {QT_TRANSLATE_NOOP("TrainingDialog", "核对了 ECU 软件编号和文件适配说明"),
+     QT_TRANSLATE_NOOP("TrainingDialog", "先在读写设备的控制器信息页找软件号和标定 ID，再与文件说明逐项核对。")},
+    {QT_TRANSLATE_NOOP("TrainingDialog", "确认了硬件配置和燃油规格"),
+     QT_TRANSLATE_NOOP("TrainingDialog", "对照方案列出的零件编号、支持的燃油和变速箱条件，并记录还没确认的项目。")},
+    {QT_TRANSLATE_NOOP("TrainingDialog", "保存了原厂备份，知道如何恢复"),
+     QT_TRANSLATE_NOOP("TrainingDialog", "确认备份可以打开，记录文件位置、设备版本和该控制器的恢复步骤。")},
+    {QT_TRANSLATE_NOOP("TrainingDialog", "确认了供电、通讯和刷写工具状态"),
+     QT_TRANSLATE_NOOP("TrainingDialog", "按设备手册核对供电、点火和连接状态，再确认工具识别的是目标控制器。")},
 };
 
 void revealSection(QScrollArea *scroll, QWidget *section, QWidget *control = nullptr)
@@ -107,7 +107,7 @@ TrainingDialog::TrainingDialog(QWidget *parent)
     : QDialog(parent)
 {
     setObjectName(QStringLiteral("trainingDialog"));
-    setWindowTitle(QStringLiteral("ECU 标定教学"));
+    setWindowTitle(tr("ECU 标定教学"));
     setMinimumSize(690, 470);
     resize(850, 680);
 
@@ -129,13 +129,13 @@ TrainingDialog::TrainingDialog(QWidget *parent)
     header->addWidget(headerIcon);
     auto *heading = new QVBoxLayout;
     heading->setSpacing(Theme::spaceXS);
-    heading->addWidget(textLabel(QStringLiteral("ECU 标定教学"), Theme::displayPt, QFont::Bold, this));
-    heading->addWidget(UI::makeHelpLabel(QStringLiteral("读懂参数、判断改动影响，再练习验证、刷写与恢复。"), this));
+    heading->addWidget(textLabel(tr("ECU 标定教学"), Theme::displayPt, QFont::Bold, this));
+    heading->addWidget(UI::makeHelpLabel(tr("读懂参数、判断改动影响，再练习验证、刷写与恢复。"), this));
     header->addLayout(heading, 1);
-    auto *projectGuide = UI::makeSecondaryButton(QStringLiteral("在当前文件中跟练"), this);
+    auto *projectGuide = UI::makeSecondaryButton(tr("在当前文件中跟练"), this);
     projectGuide->setProperty("trainingControl", "projectGuide");
     projectGuide->setAutoDefault(false);
-    UI::setFieldHelp(projectGuide, QStringLiteral("返回当前项目界面，跟着提示查看参数和数据。这个入口只导航。"));
+    UI::setFieldHelp(projectGuide, tr("返回当前项目界面，跟着提示查看参数和数据。这个入口只导航。"));
     connect(projectGuide, &QPushButton::clicked, this, &TrainingDialog::projectGuideRequested);
     header->addWidget(projectGuide);
     root->addLayout(header);
@@ -148,28 +148,28 @@ TrainingDialog::TrainingDialog(QWidget *parent)
     auto *railLayout = new QVBoxLayout(rail);
     railLayout->setContentsMargins(Theme::spaceS, Theme::spaceM, Theme::spaceS, Theme::spaceM);
     railLayout->setSpacing(Theme::spaceS);
-    railLayout->addWidget(textLabel(QStringLiteral("课程目录"), Theme::bodyPt, QFont::DemiBold, rail));
+    railLayout->addWidget(textLabel(tr("课程目录"), Theme::bodyPt, QFont::DemiBold, rail));
     m_progressLabel = UI::makeHelpLabel({}, rail);
     railLayout->addWidget(m_progressLabel);
     m_progress = new QProgressBar(rail);
     m_progress->setRange(0, lessonCount);
     m_progress->setTextVisible(false);
     m_progress->setFixedHeight(5);
-    m_progress->setAccessibleName(QStringLiteral("课程完成进度"));
+    m_progress->setAccessibleName(tr("课程完成进度"));
     railLayout->addWidget(m_progress);
     m_groupFilter = new QComboBox(rail);
     m_groupFilter->setObjectName(QStringLiteral("trainingCourseGroup"));
-    m_groupFilter->setAccessibleName(QStringLiteral("筛选课程阶段"));
+    m_groupFilter->setAccessibleName(tr("筛选课程阶段"));
     m_groupFilter->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    m_groupFilter->addItem(QStringLiteral("全部课程"), -1);
+    m_groupFilter->addItem(tr("全部课程"), -1);
     for (int group = 0; group < std::size(kCourseGroups); ++group) {
         if (kCourseGroups[group].first < lessonCount)
-            m_groupFilter->addItem(QString::fromUtf8(kCourseGroups[group].label), group);
+            m_groupFilter->addItem(tr(kCourseGroups[group].label), group);
     }
     railLayout->addWidget(m_groupFilter);
     m_outline = new QListWidget(rail);
     m_outline->setObjectName(QStringLiteral("trainingOutline"));
-    m_outline->setAccessibleName(QStringLiteral("选择教学章节"));
+    m_outline->setAccessibleName(tr("选择教学章节"));
     m_outline->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_outline->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     m_outline->setFrameShape(QFrame::NoFrame);
@@ -189,25 +189,25 @@ TrainingDialog::TrainingDialog(QWidget *parent)
 
     auto *footer = new QHBoxLayout;
     footer->setSpacing(Theme::spaceS);
-    auto *close = UI::makeSecondaryButton(QStringLiteral("关闭"), this);
+    auto *close = UI::makeSecondaryButton(tr("关闭"), this);
     close->setProperty("trainingControl", "close");
     close->setAutoDefault(false);
     footer->addWidget(close);
     m_continueHint = UI::makeHelpLabel({}, this);
     footer->addWidget(m_continueHint, 1);
-    m_back = UI::makeSecondaryButton(QStringLiteral("上一节"), this);
+    m_back = UI::makeSecondaryButton(tr("上一节"), this);
     m_back->setProperty("trainingControl", "back");
     m_back->setAutoDefault(false);
     footer->addWidget(m_back);
-    m_caseJump = UI::makeSecondaryButton(QStringLiteral("去案例"), this);
+    m_caseJump = UI::makeSecondaryButton(tr("去案例"), this);
     m_caseJump->setProperty("trainingControl", "caseJump");
     m_caseJump->setAutoDefault(false);
     footer->addWidget(m_caseJump);
-    m_quizJump = UI::makeSecondaryButton(QStringLiteral("去自测"), this);
+    m_quizJump = UI::makeSecondaryButton(tr("去自测"), this);
     m_quizJump->setProperty("trainingControl", "quizJump");
     m_quizJump->setAutoDefault(false);
     footer->addWidget(m_quizJump);
-    m_next = UI::makePrimaryButton(QStringLiteral("完成本节并继续"), this);
+    m_next = UI::makePrimaryButton(tr("完成本节并继续"), this);
     m_next->setProperty("trainingControl", "next");
     m_next->setAutoDefault(false);
     footer->addWidget(m_next);
@@ -283,7 +283,7 @@ QWidget *TrainingDialog::makeLessonPage(const Training::Lesson &lesson, int inde
     scroll->setWidget(content);
 
     column->addWidget(UI::makeDialogIntro(lesson.title, lesson.subtitle, content));
-    column->addWidget(textLabel(QStringLiteral("学完后你会"), Theme::headerPt, QFont::DemiBold, content));
+    column->addWidget(textLabel(tr("学完后你会"), Theme::headerPt, QFont::DemiBold, content));
     column->addWidget(textLabel(lesson.objective, Theme::bodyPt, QFont::Normal, content));
 
     const struct {
@@ -293,10 +293,10 @@ QWidget *TrainingDialog::makeLessonPage(const Training::Lesson &lesson, int inde
         const char *role;
         const QStringList &lines;
     } noteSections[] = {
-        {"参数含义", "参数含义", "trainingNoteMeaning", "check", lesson.notes.meanings},
-        {"改动影响", "改动后的影响", "trainingNoteEffects", "check", lesson.notes.effects},
-        {"验证依据", "怎么验证", "trainingNoteEvidence", "check", lesson.notes.evidence},
-        {"停止条件", "什么时候该停下", "trainingNoteStop", "stop", lesson.notes.stopConditions},
+        {QT_TRANSLATE_NOOP("TrainingDialog", "参数含义"), QT_TRANSLATE_NOOP("TrainingDialog", "参数含义"), "trainingNoteMeaning", "check", lesson.notes.meanings},
+        {QT_TRANSLATE_NOOP("TrainingDialog", "改动影响"), QT_TRANSLATE_NOOP("TrainingDialog", "改动后的影响"), "trainingNoteEffects", "check", lesson.notes.effects},
+        {QT_TRANSLATE_NOOP("TrainingDialog", "验证依据"), QT_TRANSLATE_NOOP("TrainingDialog", "怎么验证"), "trainingNoteEvidence", "check", lesson.notes.evidence},
+        {QT_TRANSLATE_NOOP("TrainingDialog", "停止条件"), QT_TRANSLATE_NOOP("TrainingDialog", "什么时候该停下"), "trainingNoteStop", "stop", lesson.notes.stopConditions},
     };
     auto *notes = new QWidget(content);
     auto *noteLayout = new QVBoxLayout(notes);
@@ -313,7 +313,7 @@ QWidget *TrainingDialog::makeLessonPage(const Training::Lesson &lesson, int inde
         sectionLayout->setContentsMargins(Theme::spaceM, Theme::spaceS, Theme::spaceM, Theme::spaceM);
         sectionLayout->setSpacing(Theme::spaceS);
 
-        const QString headingText = QString::fromUtf8(note.heading);
+        const QString headingText = tr(note.heading);
         auto *title = textLabel(headingText, Theme::headerPt, QFont::DemiBold, section);
         title->setProperty("trainingRole", note.role);
         title->setFocusPolicy(Qt::ClickFocus);
@@ -325,11 +325,11 @@ QWidget *TrainingDialog::makeLessonPage(const Training::Lesson &lesson, int inde
         }
         noteLayout->addWidget(section);
 
-        auto *jump = UI::makeSecondaryButton(QString::fromUtf8(note.button), content);
+        auto *jump = UI::makeSecondaryButton(tr(note.button), content);
         jump->setProperty("trainingControl", "noteJump");
         jump->setProperty("trainingNoteTarget", section->objectName());
         jump->setAutoDefault(false);
-        jump->setAccessibleDescription(QStringLiteral("跳到本节的「%1」").arg(headingText));
+        jump->setAccessibleDescription(tr("跳到本节的「%1」").arg(headingText));
         noteJumps->addWidget(jump);
         connect(jump, &QPushButton::clicked, this, [scroll, section, title] {
             revealSection(scroll, section, title);
@@ -344,7 +344,7 @@ QWidget *TrainingDialog::makeLessonPage(const Training::Lesson &lesson, int inde
         notes = nullptr;
     }
 
-    column->addWidget(textLabel(QStringLiteral("跟着做"), Theme::headerPt, QFont::DemiBold, content));
+    column->addWidget(textLabel(tr("跟着做"), Theme::headerPt, QFont::DemiBold, content));
     for (int number = 0; number < lesson.steps.size(); ++number) {
         auto *row = new QHBoxLayout;
         row->setSpacing(Theme::spaceS);
@@ -396,7 +396,7 @@ QWidget *TrainingDialog::makeLessonPage(const Training::Lesson &lesson, int inde
     auto *summaryLayout = new QVBoxLayout(summary);
     summaryLayout->setContentsMargins(Theme::spaceM, Theme::spaceM, Theme::spaceM, Theme::spaceM);
     summaryLayout->setSpacing(Theme::spaceXS);
-    auto *verification = textLabel(QStringLiteral("怎么判断自己做对了"), Theme::headerPt, QFont::DemiBold, summary);
+    auto *verification = textLabel(tr("怎么判断自己做对了"), Theme::headerPt, QFont::DemiBold, summary);
     verification->setProperty("trainingRole", "check");
     summaryLayout->addWidget(verification);
     summaryLayout->addWidget(textLabel(lesson.verification, Theme::bodyPt, QFont::Normal, summary));
@@ -461,25 +461,25 @@ QWidget *TrainingDialog::makeQuiz(const Training::Lesson &lesson, int index, QWi
     auto *layout = new QVBoxLayout(panel);
     layout->setContentsMargins(Theme::spaceM, Theme::spaceM, Theme::spaceM, Theme::spaceM);
     layout->setSpacing(Theme::spaceS);
-    layout->addWidget(textLabel(QStringLiteral("一分钟自测"), Theme::headerPt, QFont::DemiBold, panel));
+    layout->addWidget(textLabel(tr("一分钟自测"), Theme::headerPt, QFont::DemiBold, panel));
     layout->addWidget(textLabel(lesson.checkQuestion, Theme::bodyPt, QFont::Normal, panel));
     auto *choices = new QComboBox(panel);
     choices->setObjectName(QStringLiteral("trainingQuizChoices"));
-    choices->setAccessibleName(QStringLiteral("选择自测答案"));
+    choices->setAccessibleName(tr("选择自测答案"));
     choices->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     choices->setMinimumContentsLength(12);
-    choices->setPlaceholderText(QStringLiteral("请选择答案"));
+    choices->setPlaceholderText(tr("请选择答案"));
     choices->addItems(lesson.checkChoices);
     choices->setCurrentIndex(m_quizzesPassed.contains(index) ? lesson.correctChoice : -1);
     layout->addWidget(choices);
 
-    auto *checkButton = UI::makeSecondaryButton(QStringLiteral("检查答案"), panel);
+    auto *checkButton = UI::makeSecondaryButton(tr("检查答案"), panel);
     checkButton->setProperty("trainingControl", "quizCheck");
     checkButton->setAutoDefault(false);
     checkButton->setEnabled(choices->currentIndex() >= 0);
     layout->addWidget(checkButton, 0, Qt::AlignLeft);
     auto *feedback = UI::makeHelpLabel(m_quizzesPassed.contains(index)
-        ? QStringLiteral("已通过。%1").arg(lesson.checkExplanation) : QString(), panel);
+        ? tr("已通过。%1").arg(lesson.checkExplanation) : QString(), panel);
     feedback->setObjectName(QStringLiteral("trainingQuizFeedback"));
     feedback->setVisible(!feedback->text().isEmpty());
     layout->addWidget(feedback);
@@ -489,8 +489,8 @@ QWidget *TrainingDialog::makeQuiz(const Training::Lesson &lesson, int index, QWi
     connect(checkButton, &QPushButton::clicked, this, [this, index, choices, feedback] {
         const auto &selectedLesson = Training::lessons().at(index);
         const bool correct = choices->currentIndex() == selectedLesson.correctChoice;
-        feedback->setText(correct ? QStringLiteral("答对了。%1").arg(selectedLesson.checkExplanation)
-                                  : QStringLiteral("这次没有选对。请看本节的判断标准，再选一次。"));
+        feedback->setText(correct ? tr("答对了。%1").arg(selectedLesson.checkExplanation)
+                                  : tr("这次没有选对。请看本节的判断标准，再选一次。"));
         feedback->show();
         if (correct) {
             m_quizzesPassed.insert(index);
@@ -507,39 +507,39 @@ QWidget *TrainingDialog::makeFlashExercise(QWidget *parent)
     auto *layout = new QVBoxLayout(panel);
     layout->setContentsMargins(Theme::spaceM, Theme::spaceM, Theme::spaceM, Theme::spaceM);
     layout->setSpacing(Theme::spaceS);
-    layout->addWidget(textLabel(QStringLiteral("刷写模拟器"), Theme::headerPt, QFont::DemiBold, panel));
-    layout->addWidget(UI::makeHelpLabel(QStringLiteral("逐项确认模拟条件，再运行一次正常刷写。也可以预演中断时该怎么处理。"), panel));
+    layout->addWidget(textLabel(tr("刷写模拟器"), Theme::headerPt, QFont::DemiBold, panel));
+    layout->addWidget(UI::makeHelpLabel(tr("逐项确认模拟条件，再运行一次正常刷写。也可以预演中断时该怎么处理。"), panel));
     m_flashInstruction = textLabel({}, Theme::bodyPt, QFont::DemiBold, panel);
     m_flashInstruction->setObjectName(QStringLiteral("trainingFlashInstruction"));
     m_flashInstruction->setProperty("trainingRole", "check");
     layout->addWidget(m_flashInstruction);
     for (const auto &item : kFlashChecks) {
-        auto *check = new QCheckBox(QString::fromUtf8(item.label), panel);
+        auto *check = new QCheckBox(tr(item.label), panel);
         check->setObjectName(QStringLiteral("trainingFlashCheck"));
-        UI::setFieldHelp(check, QString::fromUtf8(item.instruction));
+        UI::setFieldHelp(check, tr(item.instruction));
         m_flashChecks.append(check);
         layout->addWidget(check);
         connect(check, &QCheckBox::toggled, this, &TrainingDialog::updateFlashControls);
     }
     m_flashScenario = new QComboBox(panel);
     m_flashScenario->setObjectName(QStringLiteral("trainingFlashScenario"));
-    m_flashScenario->setAccessibleName(QStringLiteral("模拟刷写场景"));
-    m_flashScenario->addItem(QStringLiteral("正常完成"));
-    m_flashScenario->addItem(QStringLiteral("写入过程中断"));
-    layout->addWidget(UI::makeFormField(QStringLiteral("选择场景"), m_flashScenario, {}, panel));
+    m_flashScenario->setAccessibleName(tr("模拟刷写场景"));
+    m_flashScenario->addItem(tr("正常完成"));
+    m_flashScenario->addItem(tr("写入过程中断"));
+    layout->addWidget(UI::makeFormField(tr("选择场景"), m_flashScenario, {}, panel));
 
-    m_flashStart = UI::makeSecondaryButton(QStringLiteral("开始模拟刷写"), panel);
+    m_flashStart = UI::makeSecondaryButton(tr("开始模拟刷写"), panel);
     m_flashStart->setProperty("trainingControl", "flashStart");
     m_flashStart->setAutoDefault(false);
     m_flashStart->setEnabled(false);
     layout->addWidget(m_flashStart, 0, Qt::AlignLeft);
-    m_flashStatus = UI::makeHelpLabel(QStringLiteral("请先确认上面的四项条件。"), panel);
+    m_flashStatus = UI::makeHelpLabel(tr("请先确认上面的四项条件。"), panel);
     m_flashStatus->setObjectName(QStringLiteral("trainingFlashStatus"));
     layout->addWidget(m_flashStatus);
     m_flashProgress = new QProgressBar(panel);
     m_flashProgress->setObjectName(QStringLiteral("trainingFlashProgress"));
     m_flashProgress->setRange(0, 4);
-    m_flashProgress->setAccessibleName(QStringLiteral("模拟刷写进度"));
+    m_flashProgress->setAccessibleName(tr("模拟刷写进度"));
     m_flashProgress->setTextVisible(false);
     m_flashProgress->setFixedHeight(6);
     m_flashProgress->setValue(0);
@@ -626,19 +626,19 @@ void TrainingDialog::updateNavigation()
     m_caseJump->setEnabled(caseLesson && m_casePanel);
     m_quizJump->setEnabled(!lesson.checkQuestion.isEmpty() && !lesson.checkChoices.isEmpty());
     m_next->setEnabled(!(needsQuiz || needsFlash || needsCases || (last && completed)));
-    m_next->setText(completed ? (last ? QStringLiteral("本节已完成") : QStringLiteral("下一节"))
-                              : (last ? QStringLiteral("完成本节") : QStringLiteral("完成本节并继续")));
+    m_next->setText(completed ? (last ? tr("本节已完成") : tr("下一节"))
+                              : (last ? tr("完成本节") : tr("完成本节并继续")));
     m_progress->setValue(int(m_completed.size()));
-    m_progressLabel->setText(QStringLiteral("已完成 %1 / %2 节").arg(m_completed.size()).arg(m_pages->count()));
+    m_progressLabel->setText(tr("已完成 %1 / %2 节").arg(m_completed.size()).arg(m_pages->count()));
     if (needsCases)
-        m_continueHint->setText(needsQuiz ? QStringLiteral("完成全部案例和自测后，即可完成本节。")
-                                         : QStringLiteral("自测已通过。请继续完成全部案例。"));
+        m_continueHint->setText(needsQuiz ? tr("完成全部案例和自测后，即可完成本节。")
+                                         : tr("自测已通过。请继续完成全部案例。"));
     else if (needsFlash)
-        m_continueHint->setText(QStringLiteral("先完成一次正常模拟，再去自测。"));
+        m_continueHint->setText(tr("先完成一次正常模拟，再去自测。"));
     else if (needsQuiz)
-        m_continueHint->setText(QStringLiteral("点「去自测」，答对即可完成本节。"));
+        m_continueHint->setText(tr("点「去自测」，答对即可完成本节。"));
     else if (m_completed.size() == m_pages->count())
-        m_continueHint->setText(QStringLiteral("全部课程已完成，可回看任意章节。"));
+        m_continueHint->setText(tr("全部课程已完成，可回看任意章节。"));
     else
         m_continueHint->clear();
 }
@@ -697,7 +697,7 @@ void TrainingDialog::updateLessonEntry(int index)
     auto *entry = m_outline->item(index);
     entry->setText(QStringLiteral("%1  %2").arg(index + 1, 2, 10, QLatin1Char('0')).arg(lesson.title));
     entry->setIcon(done ? UI::icon(UI::Glyph::CheckCircle, 14) : QIcon());
-    entry->setData(Qt::AccessibleDescriptionRole, done ? QStringLiteral("已完成") : QStringLiteral("待完成"));
+    entry->setData(Qt::AccessibleDescriptionRole, done ? tr("已完成") : tr("待完成"));
     entry->setToolTip(lesson.title + QLatin1Char('\n') + lesson.subtitle);
 }
 
@@ -705,7 +705,7 @@ void TrainingDialog::startFlashExercise()
 {
     m_flashStep = 0;
     m_flashProgress->setValue(0);
-    m_flashStatus->setText(QStringLiteral("等待模拟会话确认…"));
+    m_flashStatus->setText(tr("等待模拟会话确认…"));
     m_flashTimer->start();
     updateFlashControls();
 }
@@ -713,15 +713,15 @@ void TrainingDialog::startFlashExercise()
 void TrainingDialog::tickFlashExercise()
 {
     static const QStringList statuses {
-        QStringLiteral("已确认模拟会话，正在检查文件适配。"),
-        QStringLiteral("示例文件检查通过，正在模拟写入。"),
-        QStringLiteral("写入模拟已完成，正在检查读回结果。"),
-        QStringLiteral("正常模拟完成。核对识别结果、故障码和基础数据日志，再判断能否继续验证。")
+        tr("已确认模拟会话，正在检查文件适配。"),
+        tr("示例文件检查通过，正在模拟写入。"),
+        tr("写入模拟已完成，正在检查读回结果。"),
+        tr("正常模拟完成。核对识别结果、故障码和基础数据日志，再判断能否继续验证。")
     };
     ++m_flashStep;
     if (m_flashStep == 3 && m_flashScenario->currentIndex() == 1) {
         m_flashTimer->stop();
-        m_flashStatus->setText(QStringLiteral("模拟写入中断。记录报错和已执行的步骤，保持供电和连接，按该刷写工具的恢复说明处理。"));
+        m_flashStatus->setText(tr("模拟写入中断。记录报错和已执行的步骤，保持供电和连接，按该刷写工具的恢复说明处理。"));
         updateFlashControls();
         return;
     }
@@ -743,19 +743,19 @@ void TrainingDialog::updateFlashControls()
                                       [](const QCheckBox *check) { return !check->isChecked(); });
     const bool ready = missing == m_flashChecks.cend();
     if (running) {
-        m_flashInstruction->setText(QStringLiteral("观察下方进度。模拟完成或中断时，按状态说明判断下一步。"));
+        m_flashInstruction->setText(tr("观察下方进度。模拟完成或中断时，按状态说明判断下一步。"));
     } else if (ready) {
-        m_flashInstruction->setText(QStringLiteral("四项已确认。选择要演练的场景，再点「开始模拟刷写」。"));
+        m_flashInstruction->setText(tr("四项已确认。选择要演练的场景，再点「开始模拟刷写」。"));
     } else {
         const int index = int(missing - m_flashChecks.cbegin());
-        m_flashInstruction->setText(QStringLiteral("第 %1 项 · %2")
-                                    .arg(index + 1).arg(QString::fromUtf8(kFlashChecks[index].instruction)));
+        m_flashInstruction->setText(tr("第 %1 项 · %2")
+                                    .arg(index + 1).arg(tr(kFlashChecks[index].instruction)));
     }
     for (auto *check : m_flashChecks)
         check->setEnabled(!running);
     m_flashStart->setEnabled(!running && ready);
     m_flashScenario->setEnabled(!running);
     if (!running && m_flashStep == 0)
-        m_flashStatus->setText(ready ? QStringLiteral("条件已确认，可以开始模拟。")
-                                    : QStringLiteral("请先确认上面的四项条件。"));
+        m_flashStatus->setText(ready ? tr("条件已确认，可以开始模拟。")
+                                    : tr("请先确认上面的四项条件。"));
 }

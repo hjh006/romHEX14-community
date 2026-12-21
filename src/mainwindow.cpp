@@ -5294,7 +5294,6 @@ protected:
         const QColor backdrop(QStringLiteral("#102126"));
         painter.fillPath(shape, backdrop);
 
-
         painter.setPen(QColor(QStringLiteral("#304247")));
         painter.drawPath(shape);
     }
@@ -5492,9 +5491,9 @@ void MainWindow::startTrainingStep(TrainingGuide::Step step)
         setTrainingCue(m_projectTree);
         if (project) {
             m_projectTree->scrollToItem(m_projectTree->currentItem());
-            m_trainingGuide->setTaskFeedback(QStringLiteral("已选中 %1。把鼠标停在名称或地址上，看参数说明，再点「下一步」。").arg(map.name), true);
+            m_trainingGuide->setTaskFeedback(tr("已选中 %1。把鼠标停在名称或地址上，看参数说明，再点「下一步」。").arg(map.name), true);
         } else {
-            m_trainingGuide->setTaskFeedback(QStringLiteral("先在黄框里的列表选一张图。若只看到文件夹，先点文件夹展开。"));
+            m_trainingGuide->setTaskFeedback(tr("先在黄框里的列表选一张图。若只看到文件夹，先点文件夹展开。"));
         }
         m_projectTree->setFocus();
         return;
@@ -5504,14 +5503,14 @@ void MainWindow::startTrainingStep(TrainingGuide::Step step)
         || ((step == TrainingGuide::Original || step == TrainingGuide::Difference)
              && project->originalData.isEmpty())) {
         setTrainingCue(m_projectTree);
-        m_trainingGuide->setTaskFeedback(QStringLiteral("请选择另一张图，或用「下一步」跳过这一项。"));
+        m_trainingGuide->setTaskFeedback(tr("请选择另一张图，或用「下一步」跳过这一项。"));
         return;
     }
     openMapViewer(project, map);
     auto *dock = findMapEditorDock(project, map);
     auto *editor = dock ? qobject_cast<MapEditorView *>(dock->widget()) : nullptr;
     if (!editor) {
-        m_trainingGuide->setTaskFeedback(QStringLiteral("这张图无法打开。请核对地址或另选一张图。"));
+        m_trainingGuide->setTaskFeedback(tr("这张图无法打开。请核对地址或另选一张图。"));
         return;
     }
 
@@ -5529,15 +5528,15 @@ void MainWindow::startTrainingStep(TrainingGuide::Step step)
     if (step == TrainingGuide::Table) {
         auto *table = editor->findChild<QTableWidget *>(QStringLiteral("meGrid"));
         if (!table || table->rowCount() == 0) {
-            m_trainingGuide->setTaskFeedback(QStringLiteral("这张图没有可查看的数据格。请另选一张图。"));
+            m_trainingGuide->setTaskFeedback(tr("这张图没有可查看的数据格。请另选一张图。"));
             return;
         }
         setTrainingCue(table);
-        m_trainingGuide->setTaskFeedback(QStringLiteral("选择黄框中的任意数据格，核对行和列。可打开编辑器顶部的「参数说明」查看含义、单位和文件地址。"));
+        m_trainingGuide->setTaskFeedback(tr("选择黄框中的任意数据格，核对行和列。可打开编辑器顶部的「参数说明」查看含义、单位和文件地址。"));
         const auto selected = [table, done](int row, int column) {
             if (const auto *cell = table->item(row, column);
                 cell && cell->flags().testFlag(Qt::ItemIsSelectable) && !cell->text().isEmpty()) {
-                done(QStringLiteral("已选中数值 %1。可以点「下一步」看同一张图的三维读数。").arg(cell->text()));
+                done(tr("已选中数值 %1。可以点「下一步」看同一张图的三维读数。").arg(cell->text()));
             }
         };
         connect(table, &QTableWidget::cellClicked, m_trainingActivity, selected);
@@ -5549,7 +5548,7 @@ void MainWindow::startTrainingStep(TrainingGuide::Step step)
             return;
         if (!simulation->hasSimulation()) {
             m_trainingGuide->setTaskFeedback(simulation->unavailableReason()
-                + QStringLiteral(" 可点「返回表格」，或选另一张图继续跟练。"));
+                + tr(" 可点「返回表格」，或选另一张图继续跟练。"));
             return;
         }
         auto *x = editor->findChild<QSlider *>(QStringLiteral("mapSimulationX"));
@@ -5557,51 +5556,51 @@ void MainWindow::startTrainingStep(TrainingGuide::Step step)
         if (!x || !y)
             return;
         setTrainingCue(x);
-        m_trainingGuide->setTaskFeedback(QStringLiteral("移动黄框里的 X 滑杆，直到下方的列号变动。"));
+        m_trainingGuide->setTaskFeedback(tr("移动黄框里的 X 滑杆，直到下方的列号变动。"));
         connect(simulation, &Map3DSimWidget::sliderReadoutChanged, m_trainingActivity,
                 [this, x, y, done](Qt::Orientation axis) {
             if (!m_trainingCue)
                 return;
             if (axis == Qt::Horizontal && m_trainingCue->parentWidget() == x) {
                 setTrainingCue(y);
-                m_trainingGuide->setTaskFeedback(QStringLiteral("列号已变化。现在移动 Y 滑杆，直到行号变动。"));
+                m_trainingGuide->setTaskFeedback(tr("列号已变化。现在移动 Y 滑杆，直到行号变动。"));
             } else if (axis == Qt::Vertical && m_trainingCue->parentWidget() == y) {
-                done(QStringLiteral("行号和列号都已更新。点「下一步」查看原版数值。"));
+                done(tr("行号和列号都已更新。点「下一步」查看原版数值。"));
             }
         });
     } else if (step == TrainingGuide::Original) {
         auto *control = editor->findChild<QToolButton *>(QStringLiteral("mapOriginalButton"));
         setTrainingCue(control);
-        m_trainingGuide->setTaskFeedback(QStringLiteral("点黄框里的「原版 ROM」，观察表格进入只读。"));
+        m_trainingGuide->setTaskFeedback(tr("点黄框里的「原版 ROM」，观察表格进入只读。"));
         if (control)
             connect(control, &QToolButton::toggled, m_trainingActivity, [done](bool checked) {
                 if (checked)
-                    done(QStringLiteral("原版已显示。点「下一步」学习怎样看差值。"));
+                    done(tr("原版已显示。点「下一步」学习怎样看差值。"));
             });
     } else if (step == TrainingGuide::Difference) {
         auto *control = editor->findChild<QComboBox *>(QStringLiteral("mapDisplayMode"));
         setTrainingCue(control);
-        m_trainingGuide->setTaskFeedback(QStringLiteral("打开黄框里的「显示」下拉框，选择「与原版差值」。"));
+        m_trainingGuide->setTaskFeedback(tr("打开黄框里的「显示」下拉框，选择「与原版差值」。"));
         if (control)
             connect(control, &QComboBox::currentIndexChanged, m_trainingActivity, [control, done](int) {
                 if (control->currentData().toString() == QLatin1String("delta-original"))
-                    done(QStringLiteral("差值已显示。零表示相同，正数表示当前更高，负数表示当前更低。"));
+                    done(tr("差值已显示。零表示相同，正数表示当前更高，负数表示当前更低。"));
             });
     } else if (step == TrainingGuide::Adjust) {
         auto *table = editor->findChild<QTableWidget *>(QStringLiteral("meGrid"));
         if (!table || table->rowCount() == 0) {
-            m_trainingGuide->setTaskFeedback(QStringLiteral("这张图没有可选择的数据格。请另选一张图。"));
+            m_trainingGuide->setTaskFeedback(tr("这张图没有可选择的数据格。请另选一张图。"));
             return;
         }
         setTrainingCue(table);
-        m_trainingGuide->setTaskFeedback(QStringLiteral("先选一个数值格。此处只确认选区，实际修改请到离线练习。"));
+        m_trainingGuide->setTaskFeedback(tr("先选一个数值格。此处只确认选区，实际修改请到离线练习。"));
         const auto selected = [this, table, editor] {
             const auto *cell = table->currentItem();
             if (!cell || !cell->isSelected() || cell->text().isEmpty()
                 || !cell->flags().testFlag(Qt::ItemIsSelectable))
                 return;
             setTrainingCue(editor->findChild<QWidget *>(QStringLiteral("meOperations")));
-            m_trainingGuide->setTaskFeedback(QStringLiteral("已选中数据格，黄框内是改值工具。点「完成并练习」在离线示例里试一次加值和撤销。"), true);
+            m_trainingGuide->setTaskFeedback(tr("已选中数据格，黄框内是改值工具。点「完成并练习」在离线示例里试一次加值和撤销。"), true);
         };
         connect(table, &QTableWidget::itemSelectionChanged, m_trainingActivity, selected);
         connect(table, &QTableWidget::cellClicked, m_trainingActivity, selected);
@@ -5613,8 +5612,8 @@ void MainWindow::showTrainingHexCompare()
 {
     auto *baseline = new Project();
     auto *changed = new Project();
-    baseline->name = QStringLiteral("练习 A · 原始数据");
-    changed->name = QStringLiteral("练习 B · 有变化");
+    baseline->name = tr("练习 A · 原始数据");
+    changed->name = tr("练习 B · 有变化");
     baseline->currentData = QByteArray(1024, char(40));
     changed->currentData = baseline->currentData;
     changed->currentData.replace(0x100, 24, QByteArray(24, char(42)));
@@ -5643,7 +5642,7 @@ void MainWindow::showTrainingLogViewer(Training::Target target)
     QString title;
     switch (target) {
     case Target::LogTorque:
-        title = QStringLiteral("踏板与扭矩");
+        title = tr("踏板与扭矩");
         columns = "Accelerator pedal position (%),Engine torque setpoint (Nm),Engine torque (Nm)";
         samples = {"15,75,73", "20,82,80", "30,101,96", "42,125,115", "50,144,127",
                    "54,150,127", "59,152,126", "38,108,104", "18,76,74"};
@@ -5651,7 +5650,7 @@ void MainWindow::showTrainingLogViewer(Training::Target target)
         mapGoal = Target::GoalTorque;
         break;
     case Target::LogFuel:
-        title = QStringLiteral("混合气与油轨压力");
+        title = tr("混合气与油轨压力");
         columns = "Lambda target (lambda),Lambda (lambda),Fuel high pressure setpoint (bar),Fuel high pressure (bar)";
         samples = {"1.00,1.00,90,90", "1.00,1.01,95,95", "0.99,1.00,100,100", "0.98,0.98,105,106",
                    "0.98,1.01,105,99", "0.98,1.03,105,94", "0.98,1.04,105,92", "1.00,1.01,97,96", "1.00,1.00,92,92"};
@@ -5659,7 +5658,7 @@ void MainWindow::showTrainingLogViewer(Training::Target target)
         mapGoal = Target::GoalFuel;
         break;
     case Target::LogIgnition:
-        title = QStringLiteral("点火角与爆震修正");
+        title = tr("点火角与爆震修正");
         columns = "Ignition advance (deg),Ignition withdrawal timing Cylinder 1 (deg),Intake air temperature (deg C)";
         samples = {"10,0,25", "12,0,25", "13,0,26", "14,0,27", "13,1,30",
                    "11,3,32", "10,4,33", "12,1,31", "11,0,30"};
@@ -5667,7 +5666,7 @@ void MainWindow::showTrainingLogViewer(Training::Target target)
         mapGoal = Target::GoalIgnition;
         break;
     case Target::LogProtection:
-        title = QStringLiteral("温度和控制请求");
+        title = tr("温度和控制请求");
         columns = "Intake air temperature (deg C),Engine temperature (deg C),Engine torque setpoint (Nm),"
                   "Engine torque (Nm),Engine protection active (0/1)";
         samples = {"26,82,81,80,0", "28,83,90,86,0", "30,84,115,111,0", "33,85,135,129,0",
@@ -5676,7 +5675,7 @@ void MainWindow::showTrainingLogViewer(Training::Target target)
         mapGoal = Target::GoalProtection;
         break;
     default:
-        title = QStringLiteral("目标与实测增压");
+        title = tr("目标与实测增压");
         columns = "Boost pressure setpoint (mbar),Boost pressure (mbar),Wastegate position (%),Throttle valve position (%)";
         samples = {"1010,1010,14,6", "1015,1013,16,7", "1030,1020,19,9", "1050,1040,22,12",
                    "1070,1065,25,14", "1075,1070,28,15", "1040,1050,22,13", "1020,1030,18,9", "1010,1017,15,8"};
@@ -5703,30 +5702,30 @@ void MainWindow::showTrainingLogViewer(Training::Target target)
     if (!ready) {
         delete viewer;
         showTraining();
-        QMessageBox::information(m_trainingDialog, QStringLiteral("打开练习日志"),
-                                 QStringLiteral("示例日志没能打开。请稍后重试。"));
+        QMessageBox::information(m_trainingDialog, tr("打开练习日志"),
+                                 tr("示例日志没能打开。请稍后重试。"));
         return;
     }
-    const QString heading = QStringLiteral("日志跟练 · %1 · 模拟示例").arg(title);
+    const QString heading = tr("日志跟练 · %1 · 模拟示例").arg(title);
     viewer->setAttribute(Qt::WA_DeleteOnClose);
     viewer->setObjectName(QStringLiteral("trainingLogViewer"));
     viewer->setWindowTitle(heading);
-    viewer->setTrainingExampleName(QStringLiteral("%1 · 模拟示例").arg(title));
+    viewer->setTrainingExampleName(tr("%1 · 模拟示例").arg(title));
     viewer->resize(850, 700);
     viewer->enableTrainingGuide(required);
     connect(viewer, &datalog::LogViewerWindow::trainingLogRequested, this, [this, viewer] {
-        const QString path = QFileDialog::getOpenFileName(viewer, QStringLiteral("打开要跟练的日志"), {},
+        const QString path = QFileDialog::getOpenFileName(viewer, tr("打开要跟练的日志"), {},
             tr("Datalog CSV — VehiCAL / Autotuner / VCDS (*.csv);;All files (*)"));
         QString error;
         if (!path.isEmpty() && !viewer->openFile(path, &error))
-            QMessageBox::warning(viewer, QStringLiteral("日志没能打开"), error);
+            QMessageBox::warning(viewer, tr("日志没能打开"), error);
         else if (!path.isEmpty())
             datalogPushRecent(path);
     });
     connect(viewer, &datalog::LogViewerWindow::trainingExampleRequested, this, [viewer, sample, heading, title] {
         if (viewer->openFile(sample->fileName())) {
             viewer->setWindowTitle(heading);
-            viewer->setTrainingExampleName(QStringLiteral("%1 · 模拟示例").arg(title));
+            viewer->setTrainingExampleName(tr("%1 · 模拟示例").arg(title));
         }
     });
     connect(viewer, &datalog::LogViewerWindow::trainingCourseRequested, this, [this, viewer] {
@@ -5735,8 +5734,8 @@ void MainWindow::showTrainingLogViewer(Training::Target target)
     });
     connect(viewer, &datalog::LogViewerWindow::trainingMapRequested, this, [this, viewer, mapGoal] {
         if (m_projects.isEmpty()) {
-            QMessageBox::information(viewer, QStringLiteral("在当前项目定位标定图"),
-                                     QStringLiteral("先打开一个 RX14 项目或 ROM，再回到本课定位标定图。"));
+            QMessageBox::information(viewer, tr("在当前项目定位标定图"),
+                                     tr("先打开一个 RX14 项目或 ROM，再回到本课定位标定图。"));
             return;
         }
         viewer->hide();

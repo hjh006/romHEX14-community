@@ -7,6 +7,7 @@
 #include "uiicons.h"
 #include "uiwidgets.h"
 
+#include <QCoreApplication>
 #include <QFrame>
 #include <QHeaderView>
 #include <QHBoxLayout>
@@ -123,11 +124,10 @@ TrainingLab::TrainingLab(QWidget *parent)
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(Theme::spaceS);
 
-    auto *title = new QLabel(QStringLiteral("找格子，改数值，再撤销"), this);
+    auto *title = new QLabel(QCoreApplication::translate("TrainingLab", "找格子，改数值，再撤销"), this);
     title->setFont(UI::uiFont(Theme::headerPt, QFont::DemiBold));
     layout->addWidget(title);
-    layout->addWidget(UI::makeHelpLabel(QStringLiteral(
-        "横轴 X 是转速（转/分），纵轴 Y 是负荷（%）。表中使用虚构的练习数据。"), this));
+    layout->addWidget(UI::makeHelpLabel(QCoreApplication::translate("TrainingLab", "横轴 X 是转速（转/分），纵轴 Y 是负荷（%）。表中使用虚构的练习数据。"), this));
 
     auto *task = UI::makeCard(this);
     task->setObjectName(QStringLiteral("trainingLabTask"));
@@ -151,7 +151,7 @@ TrainingLab::TrainingLab(QWidget *parent)
 
     m_table = new QTableWidget(kTableSide, kTableSide, this);
     m_table->setObjectName(QStringLiteral("trainingMapTable"));
-    m_table->setAccessibleName(QStringLiteral("练习标定表，横轴是转速，纵轴是示例负荷"));
+    m_table->setAccessibleName(QCoreApplication::translate("TrainingLab", "练习标定表，横轴是转速，纵轴是示例负荷"));
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setItemDelegate(new TrainingCellDelegate(m_table));
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -194,12 +194,12 @@ TrainingLab::TrainingLab(QWidget *parent)
         metrics->addWidget(card, 1);
         return value;
     };
-    m_before = addMetric(QStringLiteral("原版"), QStringLiteral("trainingValueBefore"));
-    m_after = addMetric(QStringLiteral("当前"), QStringLiteral("trainingValueAfter"));
-    m_difference = addMetric(QStringLiteral("差值"), QStringLiteral("trainingValueDifference"));
+    m_before = addMetric(QCoreApplication::translate("TrainingLab", "原版"), QStringLiteral("trainingValueBefore"));
+    m_after = addMetric(QCoreApplication::translate("TrainingLab", "当前"), QStringLiteral("trainingValueAfter"));
+    m_difference = addMetric(QCoreApplication::translate("TrainingLab", "差值"), QStringLiteral("trainingValueDifference"));
     layout->addLayout(metrics);
 
-    m_check = UI::makeSecondaryButton(QStringLiteral("已核对 70 → 72，差值 +2"), this);
+    m_check = UI::makeSecondaryButton(QCoreApplication::translate("TrainingLab", "已核对 70 → 72，差值 +2"), this);
     m_check->setObjectName(QStringLiteral("trainingLabCheck"));
     m_check->setAutoDefault(false);
     layout->addWidget(m_check, 0, Qt::AlignLeft);
@@ -215,22 +215,22 @@ TrainingLab::TrainingLab(QWidget *parent)
     m_delta->setRange(-99, 99);
     m_delta->setValue(0);
     m_delta->setFixedWidth(64);
-    auto *deltaLabel = new QLabel(QStringLiteral("Δ 改变量"), this);
+    auto *deltaLabel = new QLabel(QCoreApplication::translate("TrainingLab", "Δ 改变量"), this);
     deltaLabel->setBuddy(m_delta);
-    m_delta->setAccessibleName(QStringLiteral("Δ 改变量"));
-    UI::setFieldHelp(m_delta, QStringLiteral("Δ 表示加多少。填 2 是加 2，填 −2 是减 2，填 0 保持原值。"));
+    m_delta->setAccessibleName(QCoreApplication::translate("TrainingLab", "Δ 改变量"));
+    UI::setFieldHelp(m_delta, QCoreApplication::translate("TrainingLab", "Δ 表示加多少。填 2 是加 2，填 −2 是减 2，填 0 保持原值。"));
     controls->addWidget(deltaLabel);
     controls->addWidget(m_delta);
 
-    m_apply = UI::makePrimaryButton(QStringLiteral("加到选中格"), this);
+    m_apply = UI::makePrimaryButton(QCoreApplication::translate("TrainingLab", "加到选中格"), this);
     m_apply->setProperty("trainingControl", "labApply");
-    m_apply->setAccessibleDescription(QStringLiteral("把 Δ 加到当前格，只改练习表里的这一个数值。"));
-    m_undo = UI::makeSecondaryButton(QStringLiteral("撤销"), this);
+    m_apply->setAccessibleDescription(QCoreApplication::translate("TrainingLab", "把 Δ 加到当前格，只改练习表里的这一个数值。"));
+    m_undo = UI::makeSecondaryButton(QCoreApplication::translate("TrainingLab", "撤销"), this);
     m_undo->setObjectName(QStringLiteral("trainingUndo"));
-    m_undo->setAccessibleDescription(QStringLiteral("回到上一次练习操作前的数值。"));
-    m_reset = UI::makeSecondaryButton(QStringLiteral("恢复原样"), this);
+    m_undo->setAccessibleDescription(QCoreApplication::translate("TrainingLab", "回到上一次练习操作前的数值。"));
+    m_reset = UI::makeSecondaryButton(QCoreApplication::translate("TrainingLab", "恢复原样"), this);
     m_reset->setObjectName(QStringLiteral("trainingReset"));
-    m_reset->setAccessibleDescription(QStringLiteral("把这张练习表里的所有格子恢复成原版。"));
+    m_reset->setAccessibleDescription(QCoreApplication::translate("TrainingLab", "把这张练习表里的所有格子恢复成原版。"));
     for (auto *button : {m_apply, m_undo, m_reset}) {
         button->setAutoDefault(false);
         controls->addWidget(button);
@@ -241,7 +241,7 @@ TrainingLab::TrainingLab(QWidget *parent)
     m_preview = UI::makeHelpLabel(QString(), this);
     m_preview->setObjectName(QStringLiteral("trainingDeltaPreview"));
     layout->addWidget(m_preview);
-    m_feedback = UI::makeHelpLabel(QStringLiteral("选中任意格子查看原版、当前值和差值。已改的格子会变色。"), this);
+    m_feedback = UI::makeHelpLabel(QCoreApplication::translate("TrainingLab", "选中任意格子查看原版、当前值和差值。已改的格子会变色。"), this);
     m_feedback->setObjectName(QStringLiteral("trainingLabFeedback"));
     m_feedback->setMinimumHeight(Theme::spaceXL);
     layout->addWidget(m_feedback);
@@ -354,37 +354,37 @@ void TrainingLab::updateTaskFromInputs(bool deltaChanged)
 void TrainingLab::showTask()
 {
     static const std::array<QString, 5> titles = {
-        QStringLiteral("找到目标格"), QStringLiteral("输入改变量"),
-        QStringLiteral("加到选中格"), QStringLiteral("核对变化"), QStringLiteral("撤销这次改动")
+        QCoreApplication::translate("TrainingLab", "找到目标格"), QCoreApplication::translate("TrainingLab", "输入改变量"),
+        QCoreApplication::translate("TrainingLab", "加到选中格"), QCoreApplication::translate("TrainingLab", "核对变化"), QCoreApplication::translate("TrainingLab", "撤销这次改动")
     };
     static const std::array<QString, 5> prompts = {
-        QStringLiteral("点击标出的格子。它在 1500 转/分这一列和 40% 负荷这一行的交叉处。原值是 70。"),
-        QStringLiteral("在标出的 Δ 输入框填 2。输入框只记录要加多少，此时格子仍是 70。"),
-        QStringLiteral("确认预览显示 70 + 2 = 72，再点标出的「加到选中格」。"),
-        QStringLiteral("看标出的三个读数。原版 70、当前 72、差值 +2 都对上后，再点「已核对」。"),
-        QStringLiteral("点标出的「撤销」。验收时当前值应回到 70，差值回到 0。")
+        QCoreApplication::translate("TrainingLab", "点击标出的格子。它在 1500 转/分这一列和 40% 负荷这一行的交叉处。原值是 70。"),
+        QCoreApplication::translate("TrainingLab", "在标出的 Δ 输入框填 2。输入框只记录要加多少，此时格子仍是 70。"),
+        QCoreApplication::translate("TrainingLab", "确认预览显示 70 + 2 = 72，再点标出的「加到选中格」。"),
+        QCoreApplication::translate("TrainingLab", "看标出的三个读数。原版 70、当前 72、差值 +2 都对上后，再点「已核对」。"),
+        QCoreApplication::translate("TrainingLab", "点标出的「撤销」。验收时当前值应回到 70，差值回到 0。")
     };
 
     const bool done = m_guided && m_step == Step::Complete;
     const bool active = m_guided && !done;
-    m_taskToggle->setText(active ? QStringLiteral("暂停跟练")
-                                : (done ? QStringLiteral("再练一次") : QStringLiteral("开始跟练")));
+    m_taskToggle->setText(active ? QCoreApplication::translate("TrainingLab", "暂停跟练")
+                                : (done ? QCoreApplication::translate("TrainingLab", "再练一次") : QCoreApplication::translate("TrainingLab", "开始跟练")));
     if (active) {
         const int index = int(m_step);
         m_taskTitle->setText(QStringLiteral("%1 / 5  %2").arg(index + 1).arg(titles[index]));
         if (m_step == Step::SelectCell && m_current[kTarget] != kOriginal[kTarget]) {
-            m_taskText->setText(QStringLiteral("目标格当前不是 70。先点「恢复原样」，再选 1500 转/分、40% 负荷的格子。"));
+            m_taskText->setText(QCoreApplication::translate("TrainingLab", "目标格当前不是 70。先点「恢复原样」，再选 1500 转/分、40% 负荷的格子。"));
         } else if (m_step == Step::Check && !atTarget()) {
-            m_taskText->setText(QStringLiteral("请先回到标出的格子，再核对原版、当前值和差值。"));
+            m_taskText->setText(QCoreApplication::translate("TrainingLab", "请先回到标出的格子，再核对原版、当前值和差值。"));
         } else if (m_step == Step::Undo && !m_changes.isEmpty() && !m_changes.back().exercise) {
-            m_taskText->setText(QStringLiteral("这之后还有其他练习改动。按顺序撤销，直到目标格回到 70。"));
+            m_taskText->setText(QCoreApplication::translate("TrainingLab", "这之后还有其他练习改动。按顺序撤销，直到目标格回到 70。"));
         } else {
             m_taskText->setText(prompts[index]);
         }
     } else {
-        m_taskTitle->setText(done ? QStringLiteral("跟练完成") : QStringLiteral("逐步跟练"));
-        m_taskText->setText(done ? QStringLiteral("已确认 70 → 72 → 70，当前值回到 70，差值是 0。")
-                                : QStringLiteral("点「开始跟练」，按提示找到格子、加 2、核对差值，再撤销。也可以自由练习。"));
+        m_taskTitle->setText(done ? QCoreApplication::translate("TrainingLab", "跟练完成") : QCoreApplication::translate("TrainingLab", "逐步跟练"));
+        m_taskText->setText(done ? QCoreApplication::translate("TrainingLab", "已确认 70 → 72 → 70，当前值回到 70，差值是 0。")
+                                : QCoreApplication::translate("TrainingLab", "点「开始跟练」，按提示找到格子、加 2、核对差值，再撤销。也可以自由练习。"));
     }
     const bool confirm = active && m_step == Step::Check;
     m_check->setVisible(confirm);
@@ -407,7 +407,7 @@ void TrainingLab::updateCell(int index)
     const int original = kOriginal[index];
     const int current = m_current[index];
     cell->setText(QString::number(current));
-    cell->setToolTip(QStringLiteral("%1 转/分 · %2% 负荷\n原版 %3 · 当前 %4 · 差值 %5")
+    cell->setToolTip(QCoreApplication::translate("TrainingLab", "%1 转/分 · %2% 负荷\n原版 %3 · 当前 %4 · 差值 %5")
                          .arg(kSpeeds[column]).arg(kLoads[row]).arg(original).arg(current)
                          .arg(signedValue(current - original)));
     const bool target = m_guided && index == kTarget
@@ -417,7 +417,7 @@ void TrainingLab::updateCell(int index)
     cell->setBackground(!target && current == original ? QBrush{} : QBrush(tint));
     cell->setData(kCueRole, target);
     cell->setData(Qt::AccessibleDescriptionRole,
-                  target ? QStringLiteral("跟练目标格，1500 转/分和 40% 负荷") : QString());
+                  target ? QCoreApplication::translate("TrainingLab", "跟练目标格，1500 转/分和 40% 负荷") : QString());
 }
 
 void TrainingLab::updateReadout()
@@ -438,8 +438,7 @@ void TrainingLab::updateReadout()
     const QString offset = QStringLiteral("0x%1")
         .arg(QString::number(kFirstOffset + index * kBytesPerCell, 16)
                  .toUpper().rightJustified(4, QLatin1Char('0')));
-    m_location->setText(QStringLiteral(
-        "%1 转/分 · %2% 负荷 · 示例文件偏移 %3\n"
+    m_location->setText(QCoreApplication::translate("TrainingLab", "%1 转/分 · %2% 负荷 · 示例文件偏移 %3\n"
         "原始值（raw）%4 × 1 + 0 = 换算值 %4（练习单位）。\n"
         "每格占 2 字节，从示例地址 0x0100 按行向右数。")
         .arg(kSpeeds[column]).arg(kLoads[row]).arg(offset).arg(current));
@@ -448,14 +447,14 @@ void TrainingLab::updateReadout()
     const int next = current + delta;
     const bool valid = next >= 0 && next <= kMaxRaw;
     if (delta == 0) {
-        m_preview->setText(QStringLiteral("本次改变量为 0。输入 2，试着给选中格加 2。"));
+        m_preview->setText(QCoreApplication::translate("TrainingLab", "本次改变量为 0。输入 2，试着给选中格加 2。"));
     } else if (valid) {
-        m_preview->setText(QStringLiteral("下次应用预览  %1 %2 %3 = %4")
+        m_preview->setText(QCoreApplication::translate("TrainingLab", "下次应用预览  %1 %2 %3 = %4")
                                .arg(current)
                                .arg(delta > 0 ? QStringLiteral("+") : QStringLiteral("−"))
                                .arg(qAbs(delta)).arg(next));
     } else {
-        m_preview->setText(QStringLiteral("结果超出本练习格可存的范围（0 至 65535）。请换一个改变量。"));
+        m_preview->setText(QCoreApplication::translate("TrainingLab", "结果超出本练习格可存的范围（0 至 65535）。请换一个改变量。"));
     }
     m_apply->setEnabled(delta != 0 && valid);
     m_undo->setEnabled(!m_changes.isEmpty());
@@ -480,7 +479,7 @@ void TrainingLab::applyDelta()
     updateCell(index);
     updateReadout();
     showTask();
-    m_feedback->setText(QStringLiteral("这个格子已从 %1 改为 %2。点「撤销」可退回到 %1。")
+    m_feedback->setText(QCoreApplication::translate("TrainingLab", "这个格子已从 %1 改为 %2。点「撤销」可退回到 %1。")
                             .arg(original).arg(m_current[index]));
     if (exercise)
         reveal(m_check);
@@ -499,7 +498,7 @@ void TrainingLab::undo()
     m_table->setCurrentCell(change.index / kTableSide, change.index % kTableSide);
     updateReadout();
     updateTaskFromInputs();
-    m_feedback->setText(QStringLiteral("已撤销上一步。选中格回到 %1。").arg(change.previous));
+    m_feedback->setText(QCoreApplication::translate("TrainingLab", "已撤销上一步。选中格回到 %1。").arg(change.previous));
     if (m_step == Step::Complete)
         reveal(m_taskTitle);
 }
@@ -514,7 +513,7 @@ void TrainingLab::reset()
     m_delta->setValue(0);
     updateReadout();
     updateTaskFromInputs();
-    m_feedback->setText(QStringLiteral("所有格子已恢复到原版。可以重新练习。"));
+    m_feedback->setText(QCoreApplication::translate("TrainingLab", "所有格子已恢复到原版。可以重新练习。"));
 }
 
 void TrainingLab::applyTheme()
